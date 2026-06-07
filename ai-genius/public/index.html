@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-Genius — JWT Auth & RBAC Dashboard</title>
+  
+  <!-- SEO & Favicon -->
+  <meta name="description" content="Secure JWT Authentication and Role-Based Access Control demo dashboard for the AI-Genius SaaS platform.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Background Decorative Orbs -->
+  <div class="blob blob-purple"></div>
+  <div class="blob blob-blue"></div>
+
+  <!-- Container -->
+  <main class="app-container">
+    <header class="app-header">
+      <h1 class="logo-text">AI-<span>Genius</span></h1>
+      <p class="subtitle">Secure JWT Authentication & Role-Based Access Control (RBAC) Console</p>
+    </header>
+
+    <!-- 1. LOGIN SCREEN -->
+    <section id="login-section" class="card glass-card fade-in">
+      <div class="card-header">
+        <h2>Welcome Back</h2>
+        <p>Sign in to access the AI-Genius SaaS platform</p>
+      </div>
+      
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" required placeholder="Enter your email">
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="••••••••">
+        </div>
+        
+        <button type="submit" class="btn btn-primary" id="login-submit-btn">
+          <span>Sign In</span>
+          <div class="spinner btn-spinner hidden" id="login-spinner"></div>
+        </button>
+      </form>
+
+      <div class="divider">
+        <span>Or Quick-Fill Seeded Accounts</span>
+      </div>
+
+      <div class="seeded-accounts-grid">
+        <button class="btn btn-seed seed-free" onclick="quickFill('free@aigenius.com', 'FreePass123')">
+          <span class="role-badge role-free">Free User</span>
+          <span class="email-text">free@aigenius.com</span>
+        </button>
+        <button class="btn btn-seed seed-premium" onclick="quickFill('premium@aigenius.com', 'PremiumPass123')">
+          <span class="role-badge role-premium">Premium User</span>
+          <span class="email-text">premium@aigenius.com</span>
+        </button>
+        <button class="btn btn-seed seed-admin" onclick="quickFill('admin@aigenius.com', 'AdminPass123')">
+          <span class="role-badge role-admin">Admin</span>
+          <span class="email-text">admin@aigenius.com</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. MAIN CONSOLE SCREEN -->
+    <section id="console-section" class="main-console hidden">
+      <div class="console-grid">
+        
+        <!-- Left Side: State, Tokens, & API Tester -->
+        <div class="console-left">
+          
+          <!-- User Status & Tokens Card -->
+          <div class="card glass-card card-user-status">
+            <div class="card-header-row">
+              <div>
+                <h3 class="card-title">Session Credentials</h3>
+                <p class="card-subtitle">Active JWTs & user privileges</p>
+              </div>
+              <button class="btn btn-danger btn-sm" id="logout-btn">Logout</button>
+            </div>
+
+            <div class="user-details-list">
+              <div class="detail-item">
+                <span class="detail-label">Active User</span>
+                <span class="detail-value" id="status-email">-</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Assigned Role</span>
+                <span class="role-badge" id="status-role">-</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Access Token Expiry</span>
+                <div class="token-timer-container">
+                  <span class="token-timer" id="token-timer">00:00</span>
+                  <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="token-progress" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="token-viewer-wrapper">
+              <label>Access Token (JWT)</label>
+              <div class="jwt-preview-box">
+                <code id="access-token-preview">No token stored (Signed out)</code>
+                <button class="btn-copy" id="btn-copy-token" title="Copy JWT">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"></path></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="token-actions">
+              <button class="btn btn-secondary" id="refresh-token-btn">
+                <span>Force Token Rotation</span>
+              </button>
+              <label class="toggle-switch">
+                <input type="checkbox" id="auto-refresh-toggle" checked>
+                <span class="slider"></span>
+                <span class="toggle-label">Auto-Rotate before expiry</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- API Gateways & Tester Card -->
+          <div class="card glass-card card-api-tester">
+            <div class="card-header">
+              <h3 class="card-title">Endpoint Authorization Gateways</h3>
+              <p class="card-subtitle">Test Role-Based Access Control (RBAC) route security</p>
+            </div>
+
+            <div class="api-endpoints-stack">
+              <!-- Free Model -->
+              <div class="endpoint-row">
+                <div class="endpoint-info">
+                  <span class="method get">GET</span>
+                  <span class="path">/api/ai/free-model</span>
+                  <span class="roles-hint">All Roles</span>
+                </div>
+                <button class="btn btn-primary btn-sm" id="test-free-btn">Invoke</button>
+              </div>
+
+              <!-- Premium Model -->
+              <div class="endpoint-row premium-group">
+                <div class="endpoint-info-block">
+                  <div class="endpoint-info">
+                    <span class="method post">POST</span>
+                    <span class="path">/api/ai/premium-model</span>
+                    <span class="roles-hint">Premium, Admin</span>
+                  </div>
+                  <input type="text" id="premium-prompt" placeholder="Enter custom prompt for Premium AI..." class="endpoint-input">
+                </div>
+                <button class="btn btn-premium btn-sm" id="test-premium-btn">Invoke</button>
+              </div>
+
+              <!-- Purge Cache -->
+              <div class="endpoint-row">
+                <div class="endpoint-info">
+                  <span class="method delete">DELETE</span>
+                  <span class="path">/api/ai/purge-cache</span>
+                  <span class="roles-hint">Admin Only</span>
+                </div>
+                <button class="btn btn-danger btn-sm" id="test-purge-btn">Invoke</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Side: Terminal Log / Response Console -->
+        <div class="console-right">
+          <div class="card glass-card card-terminal flex-column">
+            <div class="card-header-row border-bottom">
+              <div>
+                <h3 class="card-title">API Response Inspector</h3>
+                <p class="card-subtitle">Live HTTP payload and status codes</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="clear-terminal-btn">Clear Logs</button>
+            </div>
+            
+            <div class="terminal-body" id="terminal-body">
+              <div class="terminal-welcome">
+                <p class="term-dim">// Waiting for API activity...</p>
+                <p class="term-dim">// Access and Refresh token state changes will be logged here.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer-bar">
+    <p>AI-Genius JWT & RBAC Subsystem Demo. Built using Vanilla ES6 & Express.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
