@@ -110,3 +110,22 @@ To run the self-contained mock tests (21 assertions covering token security and 
 ```bash
 node test.js
 ```
+
+---
+
+## Postman Collection
+
+For API endpoint testing, a pre-configured collection is provided at the root directory:
+* **File**: [AI-Genius.postman_collection.json](file:///d:/uni/6/Web%20Engineering%20and%20AI/assignment%203/ai-genius/AI-Genius.postman_collection.json)
+
+This collection implements the entire workflow:
+1. **Login as Free User**: Saves the response `accessToken` to a collection variable.
+2. **Access Free Model API**: Succeeds with a status of 200.
+3. **Access Premium Model API (Free User)**: Demonstrates **Access Denied** (403 Forbidden).
+4. **Login as Admin**: Updates the variable with the Admin's `accessToken`.
+5. **Access Premium Model API (Admin)**: Succeeds.
+6. **Access with Invalid Token**: Demonstrates **Unauthorized** (401) error.
+7. **Rotate Token**: Refreshes the session using HTTP cookies.
+8. **Logout**: Revokes the active session.
+
+Import this JSON file directly into Postman to run the requests sequentially!

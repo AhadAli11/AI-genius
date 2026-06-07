@@ -1,0 +1,395 @@
+{
+	"info": {
+		"_postman_id": "78206d28-76f5-4122-8eb1-1ad3d53ee39e",
+		"name": "AI-Genius Auth & RBAC API",
+		"description": "Postman Collection for verifying the JWT Auth (Access + Refresh tokens with rotation) and Role-Based Access Control (RBAC) constraints for AI-Genius.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Login as Free User",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Login successful\", function () {",
+							"    pm.response.to.have.status(200);",
+							"    var jsonData = pm.response.json();",
+							"    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+							"    pm.expect(jsonData.user.role).to.eql(\"Free_User\");",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"free@aigenius.com\",\n    \"password\": \"FreePass123\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+							}
+						}
+					},
+					"url": {
+						"raw": "{{base_url}}/api/auth/login",
+						"host": [
+							"{{base_url}}"
+						],
+						"path": [
+							"api",
+							"auth",
+							"login"
+						]
+					}
+				},
+				"response": []
+			},
+			{
+				"name": "2. Access Free Model API (Success)",
+				"event": [
+					{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test(\"Status code is 200\", function () {",
+								"    pm.response.to.have.status(200);",
+								"});"
+							],
+							"type": "text/javascript",
+							"packages": {}
+						}
+					}
+				],
+				"request": {
+					"auth": {
+						"type": "bearer",
+						"bearer": [
+							{
+								"key": "token",
+								"value": "{{accessToken}}",
+								"type": "string"
+							}
+						]
+					},
+					"method": "GET",
+					"header": [],
+					"url": {
+						"raw": "{{base_url}}/api/ai/free-model",
+						"host": [
+							"{{base_url}}"
+						],
+						"path": [
+							"api",
+							"ai",
+							"free-model"
+						]
+					}
+				},
+				"response": []
+			},
+			{
+				"name": "3. Access Premium Model API as Free User (Access Denied - 403)",
+				"event": [
+					{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test(\"Status code is 403 Forbidden\", function () {",
+								"    pm.response.to.have.status(403);",
+								"    var jsonData = pm.response.json();",
+								"    pm.expect(jsonData.message).to.include(\"Access denied\");",
+								"});"
+							],
+							"type": "text/javascript",
+							"packages": {}
+						}
+					}
+				],
+				"request": {
+					"auth": {
+						"type": "bearer",
+						"bearer": [
+							{
+								"key": "token",
+								"value": "{{accessToken}}",
+								"type": "string"
+							}
+						]
+					},
+					"method": "POST",
+					"header": [],
+					"body": {
+						"mode": "raw",
+						"raw": "{\n    \"prompt\": \"Write a poem about JWT authentication.\"\n}",
+						"options": {
+							"raw": {
+								"language": "json"
+							}
+						}
+					},
+					"url": {
+						"raw": "{{base_url}}/api/ai/premium-model",
+						"host": [
+							"{{base_url}}"
+						],
+						"path": [
+							"api",
+							"ai",
+							"premium-model"
+						]
+					}
+				},
+				"response": []
+			},
+			{
+				"name": "4. Login as Admin User",
+				"event": [
+					{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test(\"Login successful\", function () {",
+								"    pm.response.to.have.status(200);",
+								"    var jsonData = pm.response.json();",
+								"    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+								"    pm.expect(jsonData.user.role).to.eql(\"Admin\");",
+								"});"
+							],
+							"type": "text/javascript",
+							"packages": {}
+						}
+					}
+				],
+				"request": {
+					"method": "POST",
+					"header": [],
+					"body": {
+						"mode": "raw",
+						"raw": "{\n    \"email\": \"admin@aigenius.com\",\n    \"password\": \"AdminPass123\"\n}",
+						"options": {
+							"raw": {
+								"language": "json"
+							}
+						}
+					},
+					"url": {
+						"raw": "{{base_url}}/api/auth/login",
+						"host": [
+							"{{base_url}}"
+						],
+						"path": [
+							"api",
+							"auth",
+							"login"
+						]
+					}
+				},
+				"response": []
+			},
+			{
+				"name": "5. Access Premium Model API as Admin (Success)",
+				"event": [
+					{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test(\"Status code is 200\", function () {",
+								"    pm.response.to.have.status(200);",
+								"});"
+							],
+							"type": "text/javascript",
+							"packages": {}
+						}
+					}
+				],
+				"request": {
+					"auth": {
+						"type": "bearer",
+						"bearer": [
+							{
+								"key": "token",
+								"value": "{{accessToken}}",
+								"type": "string"
+							}
+						]
+					},
+					"method": "POST",
+					"header": [],
+					"body": {
+						"mode": "raw",
+						"raw": "{\n    \"prompt\": \"Explain quantum computing.\"\n}",
+						"options": {
+							"raw": {
+								"language": "json"
+							}
+						}
+					},
+					"url": {
+						"raw": "{{base_url}}/api/ai/premium-model",
+						"host": [
+							"{{base_url}}"
+						],
+						"path": [
+							"api",
+							"ai",
+							"premium-model"
+						]
+					}
+				},
+				"response": []
+			},
+			{
+				"name": "6. Access API with Expired/Invalid Token (Unauthorized - 401)",
+				"event": [
+					{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test(\"Status code is 401\", function () {",
+								"    pm.response.to.have.status(401);",
+								"    var jsonData = pm.response.json();",
+								"    pm.expect(jsonData.message).to.include(\"token\");",
+								"});"
+							],
+							"type": "text/javascript",
+							"packages": {}
+						}
+					}
+				],
+				"request": {
+					"auth": {
+						"type": "bearer",
+						"bearer": [
+							{
+								"key": "token",
+								"value": "this_is_an_invalid_or_expired_jwt_signature_here",
+								"type": "string"
+							}
+						]
+					},
+					"method": "GET",
+					"header": [],
+					"url": {
+						"raw": "{{base_url}}/api/ai/free-model",
+						"host": [
+							"{{base_url}}"
+						],
+						"path": [
+							"api",
+							"ai",
+							"free-model"
+						]
+					}
+				},
+				"response": []
+			},
+			{
+				"name": "7. Rotate Token via Refresh Token (Success)",
+				"event": [
+					{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test(\"Status code is 200\", function () {",
+								"    pm.response.to.have.status(200);",
+								"    var jsonData = pm.response.json();",
+								"    pm.collectionVariables.set(\"accessToken\", jsonData.accessToken);",
+								"});"
+							],
+							"type": "text/javascript",
+							"packages": {}
+						}
+					}
+				],
+				"request": {
+					"method": "POST",
+					"header": [],
+					"url": {
+						"raw": "{{base_url}}/api/auth/refresh",
+						"host": [
+							"{{base_url}}"
+						],
+						"path": [
+							"api",
+							"auth",
+							"refresh"
+						]
+					}
+				},
+				"response": []
+			},
+			{
+				"name": "8. Logout & Revoke Session",
+				"event": [
+					{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"pm.test(\"Logout successful\", function () {",
+								"    pm.response.to.have.status(200);",
+								"    pm.collectionVariables.set(\"accessToken\", \"\");",
+								"});"
+							],
+							"type": "text/javascript",
+							"packages": {}
+						}
+					}
+				],
+				"request": {
+					"method": "POST",
+					"header": [],
+					"url": {
+						"raw": "{{base_url}}/api/auth/logout",
+						"host": [
+							"{{base_url}}"
+						],
+						"path": [
+							"api",
+							"auth",
+							"logout"
+						]
+					}
+				},
+				"response": []
+			}
+		],
+		"event": [
+			{
+				"listen": "prerequest",
+				"script": {
+					"type": "text/javascript",
+					"exec": [
+						""
+					]
+				}
+			},
+			{
+				"listen": "test",
+				"script": {
+					"type": "text/javascript",
+					"exec": [
+						""
+					]
+				}
+			}
+		],
+		"variable": [
+			{
+				"key": "base_url",
+				"value": "http://localhost:5000",
+				"type": "string"
+			},
+			{
+				"key": "accessToken",
+				"value": "",
+				"type": "string"
+			}
+		]
+	}
